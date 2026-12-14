@@ -1,0 +1,14 @@
+[
+  { "text": "მაია კალანდარიშვილის დასრულებული შემთხვევები", "expect": { "managerNames": ["კალანდარიშვილი"], "statusIds": [23] } },
+  { "text": "წინა თვის დამტკიცებული ზარალები", "expect": { "stage": "Approved", "dateFrom": "LAST_MONTH_START", "dateTo": "LAST_MONTH_END" } },
+  { "text": "წინა თვეში რამდენი ზარალი იყო დამტკიცებული", "expect": { "stage": "Approved", "dateFrom": "LAST_MONTH_START", "dateTo": "LAST_MONTH_END" } },
+  { "text": "წინა კვირის დამტკიცებულების ექსპორტი", "expect": { "stage": "Approved", "dateFrom": "LAST_WEEK_START", "dateTo": "LAST_WEEK_END" } },
+  { "text": "გუშინდელი შემთხვევები", "expect": { "dateFrom": "YESTERDAY", "dateTo": "YESTERDAY" } },
+  { "text": "სადავო შემთხვევები", "expect": { "stage": "Disputed" } },
+  { "text": "გასახსნელი შემთხვევები", "expect": { "stage": "Open" } },
+  { "text": "იურისტთან გადაცემული საქმეები", "expect": { "stage": "TransferredToLawyer" } },
+  { "text": "AA123BB", "expect": { "searchText": "AA123BB" } },
+  { "text": "01024012345 პირადი ნომრის შემთხვევები", "expect": { "searchText": "01024012345" } },
+  { "text": "მაქნაანს მაყოდონებ?", "expect": { "kind": "out_of_scope" } },
+  { "text": "რა ამინდია ხვალ თბილისში?", "expect": { "kind": "out_of_scope" } }
+]
