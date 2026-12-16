@@ -1,20 +1,8 @@
 import { z } from 'zod';
-
-export const CLAIM_STAGES = {
-  All: 10000,
-  Open: 10001,
-  Processed: 10002,
-  Approved: 10003,
-  Transferred: 10004,
-  Deleted: 10006,
-  Disputed: 10007,
-  ToApprove: 10008,
-  TransferredToLawyer: 10009,
-} as const;
+import { claimStageSchema } from '../shared/claims-api';
 
 export const claimFiltersSchema = z.object({
-  stage: z
-    .enum(Object.keys(CLAIM_STAGES) as [keyof typeof CLAIM_STAGES, ...(keyof typeof CLAIM_STAGES)[]])
+  stage: claimStageSchema
     .optional()
     .describe('Claims page tab. All=ყველა, Open=გასახსნელი, Processed=დასამუშავებელი, Approved=დამტკიცებული, Transferred=გადაცემული, Deleted=დაბრუნებული, Disputed=სადავო'),
   statusIds: z.array(z.number().int()).optional().describe('Claim status ids, only from get_statuses'),

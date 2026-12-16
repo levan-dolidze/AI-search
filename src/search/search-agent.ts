@@ -1,8 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { config } from './config';
+import { config } from '../shared/config';
+import { addAnthropicUsage, AiUsage, emptyUsage } from '../shared/usage';
 import { ClaimFilters } from './filters';
-import { createSearchTools } from './tools';
-import { addUsage, emptyUsage, SearchUsage } from './usage';
+import { createSearchTools } from './search-tools';
 
 export type SearchResult =
   | { kind: 'filters'; filters: ClaimFilters }
@@ -27,7 +27,7 @@ Otherwise finish by calling apply_filters exactly once. Do not write any other t
 export async function findClaimFilters(
   text: string,
   authorization: string,
-): Promise<{ result: SearchResult; usage: SearchUsage }> {
+): Promise<{ result: SearchResult; usage: AiUsage }> {
   let result: SearchResult = { kind: 'not_understood' };
   const usage = emptyUsage();
   const tools = createSearchTools(
@@ -37,7 +37,7 @@ export async function findClaimFilters(
   );
 
   const runner = client.beta.messages.toolRunner({
-    model: config.model,
+    model: config.searchModel,
     max_tokens: 4000,
     max_iterations: 6,
     system: [{ type: 'text', text: systemPrompt(), cache_control: { type: 'ephemeral' } }],
@@ -46,7 +46,7 @@ export async function findClaimFilters(
   });
 
   for await (const message of runner) {
-    addUsage(usage, message.usage, config.model);
+    addAnthropicUsage(usage, message.usage, config.searchModel);
   }
 
   return { result, usage };

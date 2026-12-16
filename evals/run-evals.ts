@@ -1,17 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { dotnetGet } from '../src/dotnet-client';
-import { CLAIM_STAGES, ClaimFilters } from '../src/filters';
-import { findClaimFilters, SearchResult } from '../src/search-agent';
-import { emptyUsage, formatUsage, mergeUsage, SearchUsage } from '../src/usage';
-
-type Stage = keyof typeof CLAIM_STAGES;
+import { dotnetGet } from '../src/shared/dotnet-client';
+import { ClaimStage } from '../src/shared/claims-api';
+import { ClaimFilters } from '../src/search/filters';
+import { findClaimFilters, SearchResult } from '../src/search/search-agent';
+import { emptyUsage, formatUsage, mergeUsage, AiUsage } from '../src/shared/usage';
 
 interface EvalCase {
   text: string;
   expect: {
     kind?: SearchResult['kind'];
-    stage?: Stage;
+    stage?: ClaimStage;
     managerNames?: string[];
     managerIds?: number[];
     statusIds?: number[];
@@ -79,7 +78,7 @@ function normalize(filters: ClaimFilters): Record<string, unknown> {
   return Object.fromEntries(entries.sort(([a], [b]) => String(a).localeCompare(String(b))));
 }
 
-async function runCase(evalCase: EvalCase, tokens: Record<string, string>, total: SearchUsage): Promise<string | null> {
+async function runCase(evalCase: EvalCase, tokens: Record<string, string>, total: AiUsage): Promise<string | null> {
   const { result, usage } = await findClaimFilters(evalCase.text, authorization!);
   mergeUsage(total, usage);
 

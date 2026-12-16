@@ -1,46 +1,25 @@
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
-import { dotnetGet } from './dotnet-client';
-import { CLAIM_STAGES, ClaimFilters, claimFiltersSchema } from './filters';
-
-interface ActiveManager {
-  id: number;
-  fullName: string;
-}
-
-interface StatusItem {
-  id: number;
-  status: string;
-}
+import { claimStageSchema, getActiveManagers, getStatuses } from '../shared/claims-api';
+import { ClaimFilters, claimFiltersSchema } from './filters';
 
 export function createSearchTools(
   authorization: string,
   onFilters: (filters: ClaimFilters) => void,
   onOutOfScope: () => void,
 ) {
-  const getActiveManagers = betaZodTool({
+  const activeManagers = betaZodTool({
     name: 'get_active_managers',
     description: 'Lists active claim managers with their ids. Use it to turn a manager name into managerIds.',
     inputSchema: z.object({}),
-    run: async () => {
-      const managers = await dotnetGet<ActiveManager[]>('ReportedClaim/Api/GetActiveManagers', authorization);
-      return JSON.stringify((managers ?? []).map(({ id, fullName }) => ({ id, fullName })));
-    },
+    run: async () => JSON.stringify(await getActiveManagers(authorization)),
   });
 
-  const getStatuses = betaZodTool({
+  const statuses = betaZodTool({
     name: 'get_statuses',
     description: 'Lists claim statuses with their ids for one claims page tab. Use it to turn a status name into statusIds.',
-    inputSchema: z.object({
-      stage: z.enum(Object.keys(CLAIM_STAGES) as [keyof typeof CLAIM_STAGES, ...(keyof typeof CLAIM_STAGES)[]]),
-    }),
-    run: async ({ stage }) => {
-      const data = await dotnetGet<{ items?: StatusItem[] }>(
-        `ReportedClaim/Api/GetStatuses?stateId=${CLAIM_STAGES[stage]}`,
-        authorization,
-      );
-      return JSON.stringify((data?.items ?? []).map(({ id, status }) => ({ id, status })));
-    },
+    inputSchema: z.object({ stage: claimStageSchema }),
+    run: async ({ stage }) => JSON.stringify(await getStatuses(stage, authorization)),
   });
 
   const applyFilters = betaZodTool({
@@ -63,5 +42,5 @@ export function createSearchTools(
     },
   });
 
-  return [getActiveManagers, getStatuses, applyFilters, outOfScope];
+  return [activeManagers, statuses, applyFilters, outOfScope];
 }
