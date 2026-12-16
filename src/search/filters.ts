@@ -1,10 +1,8 @@
 import { z } from 'zod';
-import { claimStageSchema } from '../shared/claims-api';
+import { claimStageGlossary, claimStageSchema } from '../shared/claims-api';
 
 export const claimFiltersSchema = z.object({
-  stage: claimStageSchema
-    .optional()
-    .describe('Claims page tab. All=ყველა, Open=გასახსნელი, Processed=დასამუშავებელი, Approved=დამტკიცებული, Transferred=გადაცემული, Deleted=დაბრუნებული, Disputed=სადავო'),
+  stage: claimStageSchema.optional().describe(`Claims page tab. ${claimStageGlossary}`),
   statusIds: z.array(z.number().int()).optional().describe('Claim status ids, only from get_statuses'),
   managerIds: z.array(z.number().int()).optional().describe('Manager ids, only from get_active_managers'),
   dateFrom: z.string().optional().describe('Claim date from, YYYY-MM-DD'),

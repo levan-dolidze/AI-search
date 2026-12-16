@@ -1,31 +1,28 @@
 import { anthropic } from '@ai-sdk/anthropic';
 import { generateText, ModelMessage, stepCountIs } from 'ai';
 import { config } from '../shared/config';
+import { DotnetApiError } from '../shared/dotnet-client';
 import { addAiSdkUsage, AiUsage, emptyUsage } from '../shared/usage';
+import { chatSystemPrompt } from './chat-prompt';
 import { createChatTools } from './chat-tools';
 
 const MAX_STEPS = 5;
-
-function systemPrompt(): string {
-  const today = new Date().toISOString().slice(0, 10);
-  return `You are an assistant for users of an insurance claims CRM (სადაზღვევო ზარალები / შემთხვევები). Answer in Georgian, briefly.
-Today is ${today}.
-Use the tools to look up managers and claim statuses; never invent ids or numbers.
-If a question is not about insurance claims, politely say you can only help with claims.`;
-}
 
 export async function askChat(
   messages: ModelMessage[],
   authorization: string,
 ): Promise<{ text: string; usage: AiUsage }> {
+  let unauthorized = false;
   const result = await generateText({
     model: anthropic(config.chatModel),
-    system: systemPrompt(),
+    system: chatSystemPrompt(),
     messages,
-    tools: createChatTools(authorization),
+    tools: createChatTools(authorization, () => (unauthorized = true)),
     stopWhen: stepCountIs(MAX_STEPS),
     providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } },
   });
+
+  if (unauthorized) throw new DotnetApiError('.NET rejected the user token', 401);
 
   const usage = emptyUsage();
   for (const step of result.steps) {

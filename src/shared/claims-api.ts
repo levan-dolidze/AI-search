@@ -15,6 +15,22 @@ export const CLAIM_STAGES = {
 
 export type ClaimStage = keyof typeof CLAIM_STAGES;
 
+export const CLAIM_STAGE_LABELS: Record<ClaimStage, string> = {
+  All: 'ყველა',
+  Open: 'გასახსნელი',
+  Processed: 'დასამუშავებელი',
+  Approved: 'დამტკიცებული',
+  Transferred: 'გადაცემული',
+  Deleted: 'დაბრუნებული',
+  Disputed: 'სადავო',
+  ToApprove: 'დასადასტურებელი',
+  TransferredToLawyer: 'იურისტთან გადაცემული',
+};
+
+export const claimStageGlossary = Object.entries(CLAIM_STAGE_LABELS)
+  .map(([stage, label]) => `${stage}=${label}`)
+  .join(', ');
+
 export const claimStageSchema = z.enum(Object.keys(CLAIM_STAGES) as [ClaimStage, ...ClaimStage[]]);
 
 export interface ActiveManager {
